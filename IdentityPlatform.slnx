@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="IdentityPlatform.API/IdentityPlatform.API.csproj" />
+  <Project Path="IdentityPlatform.Application/IdentityPlatform.Application.csproj" />
+  <Project Path="IdentityPlatform.Domain/IdentityPlatform.Domain.csproj" />
+  <Project Path="IdentityPlatform.Infrastructure/IdentityPlatform.Infrastructure.csproj" />
+</Solution>
