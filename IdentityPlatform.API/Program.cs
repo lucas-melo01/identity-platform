@@ -52,6 +52,12 @@ builder.Services.AddScoped<LoginHandler>();
 builder.Services.AddScoped<RefreshTokenHandler>();
 
 // =======================
+// SWAGGER / OPENAPI
+// =======================
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// =======================
 // AUTHENTICATION (JWT)
 // =======================
 builder.Services
@@ -92,6 +98,9 @@ var app = builder.Build();
 // =======================
 // MIDDLEWARE PIPELINE
 // =======================
+app.UseSwagger();
+app.UseSwaggerUI();
+
 app.UseAuthentication();
 app.UseAuthorization();
 

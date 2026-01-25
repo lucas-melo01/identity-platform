@@ -46,6 +46,12 @@ namespace IdentityPlatform.Infrastructure.Persistence
 
                 entity.Property(x => x.IsActive)
                       .IsRequired();
+
+                // Integridade referencial: FK -> Tenants(TenantId)
+                entity.HasOne<Tenant>()
+                      .WithMany()
+                      .HasForeignKey(u => u.TenantId)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<RefreshToken>(entity =>

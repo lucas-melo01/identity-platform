@@ -1,5 +1,6 @@
 ﻿using IdentityPlatform.Application.Security;
 using IdentityPlatform.Application.Auth;
+using IdentityPlatform.Application.Tenants;
 using IdentityPlatform.Domain.Auth;
 using System.Security.Claims;
 using System.IdentityModel.Tokens.Jwt;
@@ -14,6 +15,7 @@ namespace IdentityPlatform.Application.Users
         private readonly IRefreshTokenService _refreshTokenService;
         private readonly IRefreshTokenRepository _refreshTokenRepository;
         private readonly IRefreshTokenCache _refreshTokenCache;
+        private readonly ITenantRepository _tenantRepository;
 
         public LoginHandler(
             IUserRepository userRepository,
@@ -21,7 +23,8 @@ namespace IdentityPlatform.Application.Users
             ITokenService tokenService,
             IRefreshTokenService refreshTokenService,
             IRefreshTokenRepository refreshTokenRepository,
-            IRefreshTokenCache refreshTokenCache)
+            IRefreshTokenCache refreshTokenCache,
+            ITenantRepository tenantRepository)
         {
             _userRepository = userRepository;
             _passwordHasher = passwordHasher;
@@ -29,10 +32,16 @@ namespace IdentityPlatform.Application.Users
             _refreshTokenService = refreshTokenService;
             _refreshTokenRepository = refreshTokenRepository;
             _refreshTokenCache = refreshTokenCache;
+            _tenantRepository = tenantRepository;
         }
 
         public async Task<LoginResult> HandleAsync(LoginCommand command)
         {
+            // Verifica se o tenant existe e está ativo
+            var tenant = await _tenantRepository.GetByIdAsync(command.TenantId);
+            if (tenant is null || !tenant.IsActive)
+                throw new UnauthorizedAccessException("Invalid credentials");
+
             var user = await _userRepository
                 .GetByEmailAsync(command.TenantId, command.Email);
 

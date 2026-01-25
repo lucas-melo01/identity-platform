@@ -282,3 +282,56 @@ It is intentionally built **beyond CRUD**, focusing on **auth complexity, correc
 
 **Author:** Lucas Melo
 **Focus:** Backend Engineering | Distributed Systems | Security
+
+---
+
+## 🚧 Recent Changes
+
+Quick summary of recent changes:
+
+- Exposed endpoints on Swagger UI (`/swagger`). Added `Swashbuckle.AspNetCore` reference in `IdentityPlatform.API` project.
+- Strengthened validations:
+  - Cannot register a `User` without a valid and active `Tenant`. (`RegisterUserHandler` validates tenant existence/state).
+  - `Login` only works for users already registered in a valid/active tenant. (`LoginHandler` validates tenant + user + password).
+- Referential integrity added in `IdentityDbContext`: `Users.TenantId` has FK to `Tenants.Id`.
+
+---
+
+## 🔄 How to Run Locally
+
+1. Restore packages and build:
+
+```
+dotnet restore
+dotnet build
+```
+
+2. Generate and apply migration for the FK (run on the machine with the database configured):
+
+```
+cd IdentityPlatform.Infrastructure
+dotnet ef migrations add AddTenantForeignKey -p ../IdentityPlatform.Infrastructure/IdentityPlatform.Infrastructure.csproj -s ../IdentityPlatform.API/IdentityPlatform.API.csproj -o Migrations
+cd ..
+dotnet ef database update -p IdentityPlatform.Infrastructure/IdentityPlatform.Infrastructure.csproj -s IdentityPlatform.API/IdentityPlatform.API.csproj
+```
+
+> Note: If you prefer, you can create the migration from the root project by adjusting the `-p` and `-s` parameters according to your configuration.
+
+3. Run the API:
+
+```
+dotnet run --project IdentityPlatform.API
+```
+
+Open Swagger UI at `http://localhost:<port>/swagger` (the port is displayed in the console when running the API).
+
+## ⚙️ Quick Tests Suggested
+
+- Create a `Tenant` via `POST /tenants` on Swagger.
+- Create a `User` via `POST /users` with returned `TenantId`; if `TenantId` is invalid or tenant inactive, the operation should fail.
+- Try `POST /auth/login` with the created user credentials — should return `accessToken` + `refreshToken`.
+
+If you want, I can:
+
+- Generate the migration in the workspace (file) for you.
+- Configure JWT authentication in Swagger UI (Authorize button) to test protected endpoints.
